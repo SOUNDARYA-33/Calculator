@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Canva Code | Smart Calculator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Small polish for focus and ripple */
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .screen-shadow { box-shadow: inset 0 2px 12px rgba(0,0,0,0.2); }
+    .glow { box-shadow: 0 10px 30px rgba(67,56,202,0.35); }
+    .kbd { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-600 flex items-center justify-center p-6">
+  <div class="w-full max-w-md">
+    <!-- Card -->
+    <div class="bg-slate-900/90 backdrop-blur-lg rounded-3xl border border-white/10 overflow-hidden glow">
+      <!-- Header -->
+      <div class="px-6 pt-6 pb-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          </div>
+          <h1 class="text-white/90 font-semibold tracking-wide">Calculator</h1>
+          <div class="text-xs text-white/50"></div>
+        </div>
+      </div>
+
+      <!-- Display -->
+      <div class="px-6 pb-4">
+        <div class="bg-slate-800/80 rounded-2xl screen-shadow p-4">
+          <div id="history"
+               class="h-6 text-right text-slate-400 text-sm kbd overflow-hidden text-ellipsis whitespace-nowrap"
+               title=""></div>
+          <div id="display"
+               class="h-12 md:h-14 text-right text-white text-2xl md:text-3xl font-semibold kbd overflow-hidden text-ellipsis whitespace-nowrap"
+               title="0">0</div>
+        </div>
+        <div id="errorBar" class="mt-2 text-rose-300 text-xs min-h-[1.25rem]"></div>
+      </div>
+
+      <!-- Controls -->
+      <div class="px-4 pb-6">
+        <div class="grid grid-cols-4 gap-3">
+          <!-- Row 1 -->
+          <button data-action="clear" class="btn col-span-2 py-3 rounded-xl bg-slate-700 text-white/90 hover:bg-slate-600 transition">AC</button>
+          <button data-action="delete" class="btn py-3 rounded-xl bg-slate-700 text-white/90 hover:bg-slate-600 transition">DEL</button>
+          <button data-input="÷" class="btn py-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">÷</button>
+
+          <!-- Row 2 -->
+          <button data-input="7" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">7</button>
+          <button data-input="8" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">8</button>
+          <button data-input="9" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">9</button>
+          <button data-input="×" class="btn py-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">×</button>
+
+          <!-- Row 3 -->
+          <button data-input="4" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">4</button>
+          <button data-input="5" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">5</button>
+          <button data-input="6" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">6</button>
+          <button data-input="-" class="btn py-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">−</button>
+
+          <!-- Row 4 -->
+          <button data-input="1" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">1</button>
+          <button data-input="2" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">2</button>
+          <button data-input="3" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">3</button>
+          <button data-input="+" class="btn py-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">+</button>
+
+          <!-- Row 5 -->
+          <button data-action="sign" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">±</button>
+          <button data-input="0" class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">0</button>
+          <button data-input="." class="btn py-3 rounded-xl bg-slate-800 text-white/90 hover:bg-slate-700 transition">.</button>
+          <button data-action="equals" class="btn py-3 rounded-xl bg-fuchsia-600 text-white hover:bg-fuchsia-500 transition">=</button>
+        </div>
+
+        <!-- Extras -->
+        <div class="mt-4 grid grid-cols-3 gap-3">
+          <button data-action="percent" class="btn py-2 rounded-xl bg-slate-700 text-white/90 hover:bg-slate-600 transition">% </button>
+          <button data-action="square" class="btn py-2 rounded-xl bg-slate-700 text-white/90 hover:bg-slate-600 transition">x²</button>
+          <button data-action="sqrt" class="btn py-2 rounded-xl bg-slate-700 text-white/90 hover:bg-slate-600 transition">√x</button>
+        </div>
+
+        <!-- Keyboard hint -->
+        <div class="mt-4 text-center text-xs text-white/60">
+          Tip: Use keyboard 0–9, + − × ÷ or */-+, . and Enter
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State (using let and var)
+    let expression = "";          // live expression as user types
+    var lastResult = null;        // stores last computed result
+
+    // Elements
+    const displayEl = document.getElementById("display");
+    const historyEl = document.getElementById("history");
+    const errorBar = document.getElementById("errorBar");
+
+    // Helper: safe update display (arrow function)
+    const setDisplay = (text) => {
+      displayEl.textContent = text;
+      displayEl.title = text;
+    };
+
+    // Helper: update history (arrow function)
+    const setHistory = (text) => {
+      historyEl.textContent = text;
+      historyEl.title = text;
+    };
+
+    // Normalize symbols to JS operators (arrow function)
+    const normalize = (exp) => exp
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-");
+
+    // Show error softly (arrow function)
+    const showError = (msg) => {
+      errorBar.textContent = msg || "";
+      if (msg) {
+        errorBar.classList.add("animate-pulse");
+        setTimeout(() => errorBar.classList.remove("animate-pulse"), 300);
+      }
+    };
+
+    // Append input (arrow function)
+    const appendInput = (val) => {
+      showError("");
+      // Prevent multiple decimals in the current number chunk
+      if (val === ".") {
+        // find last number chunk
+        const parts = expression.split(/[\+\-\*\/]/);
+        const last = parts[parts.length - 1] || "";
+        if (last.includes(".")) return;
+      }
+      expression += val;
+      setDisplay(expression || "0");
+    };
+
+    // Delete last char (arrow function)
+    const deleteLast = () => {
+      showError("");
+      if (!expression) return;
+      expression = expression.slice(0, -1);
+      setDisplay(expression || "0");
+    };
+
+    // Clear all (arrow function)
+    const clearAll = () => {
+      expression = "";
+      lastResult = null;
+      setDisplay("0");
+      setHistory("");
+      showError("");
+    };
+
+    // Toggle sign (arrow function)
+    const toggleSign = () => {
+      showError("");
+      if (!expression) return;
+      // If last result is on screen without further typing, flip it
+      if (lastResult !== null && expression === String(lastResult)) {
+        lastResult = -lastResult;
+        expression = String(lastResult);
+        return setDisplay(expression);
+      }
+      // Toggle sign of last number chunk
+      const m = expression.match(/(.*?)([-+]?\d*\.?\d+)$|$/);
+      if (!m) return;
+      let prefix = "";
+      let num = expression;
+      if (m[2]) {
+        prefix = m[1] || "";
+        num = m[2];
+      }
+      if (num.startsWith("-")) {
+        num = num.slice(1);
+      } else {
+        num = "-" + num;
+      }
+      expression = (prefix || "") + num;
+      setDisplay(expression);
+    };
+
+    // Percent of current number (arrow function)
+    const percent = () => {
+      showError("");
+      if (!expression) return;
+      const m = expression.match(/(.*?)([-+]?\d*\.?\d+)$/);
+      if (!m) return;
+      const prefix = m[1] || "";
+      const n = parseFloat(m[2]);
+      if (isNaN(n)) return;
+      const p = n / 100;
+      expression = prefix + String(p);
+      setDisplay(expression);
+    };
+
+    // Square and sqrt (arrow functions)
+    const square = () => {
+      try {
+        showError("");
+        if (!expression) return;
+        const value = evaluateExpression(expression);
+        const res = value * value;
+        lastResult = res;
+        setHistory(`${expression}²`);
+        expression = String(res);
+        setDisplay(expression);
+      } catch (e) {
+        showError("Invalid input for x²");
+      }
+    };
+
+    const sqrt = () => {
+      try {
+        showError("");
+        if (!expression) return;
+        const value = evaluateExpression(expression);
+        if (value < 0) throw new Error("Negative");
+        const res = Math.sqrt(value);
+        lastResult = res;
+        setHistory(`√(${expression})`);
+        expression = String(res);
+        setDisplay(expression);
+      } catch (e) {
+        showError("Invalid input for √x");
+      }
+    };
+
+    // Evaluate with try/catch for safety (arrow function)
+    const evaluateExpression = (exp) => {
+      // Basic validation: only numbers, operators, parentheses, and dot
+      const cleaned = normalize(exp);
+      if (!/^[\d\.\+\-\*\/\(\)\s]+$/.test(cleaned)) {
+        throw new Error("Bad characters");
+      }
+      // Avoid trailing operators
+      if (/[+\-*/.]$/.test(cleaned)) {
+        throw new Error("Ends with operator");
+      }
+      // Balanced parentheses quick check
+      let balance = 0;
+      for (let ch of cleaned) { // let used here
+        if (ch === "(") balance++;
+        if (ch === ")") balance--;
+        if (balance < 0) throw new Error("Bad parentheses");
+      }
+      if (balance !== 0) throw new Error("Bad parentheses");
+
+      // Evaluate in a limited, local scope
+      try {
+        // eslint-disable-next-line no-new-func
+        const fn = new Function(`"use strict"; return (${cleaned});`);
+        const out = fn();
+        if (typeof out !== "number" || !isFinite(out)) throw new Error("Math error");
+        return out;
+      } catch (err) {
+        throw new Error("Invalid expression");
+      }
+    };
+
+    // Equals (arrow function)
+    const equals = () => {
+      if (!expression) return;
+      try {
+        showError("");
+        const result = evaluateExpression(expression);
+        setHistory(expression + " =");
+        expression = String(result);
+        lastResult = result; // var used earlier on purpose
+        setDisplay(expression);
+      } catch (e) {
+        showError("Please check your expression");
+      }
+    };
+
+    // Handle button clicks
+    const onButton = (e) => {
+      const t = e.target.closest("button");
+      if (!t) return;
+      const input = t.getAttribute("data-input");
+      const action = t.getAttribute("data-action");
+
+      if (input !== null) {
+        appendInput(input);
+        return;
+      }
+      switch (action) {
+        case "clear":  clearAll(); break;
+        case "delete": deleteLast(); break;
+        case "equals": equals(); break;
+        case "sign":   toggleSign(); break;
+        case "percent": percent(); break;
+        case "square":  square(); break;
+        case "sqrt":    sqrt(); break;
+      }
+    };
+
+    // Map keyboard to inputs (arrow function)
+    const onKey = (e) => {
+      const key = e.key;
+      if (/\d/.test(key)) return appendInput(key);
+      if (key === ".") return appendInput(".");
+      if (key === "+" || key === "-") return appendInput(key);
+      if (key === "*" ) return appendInput("×");
+      if (key === "/" ) return appendInput("÷");
+      if (key === "Enter" || key === "=") { e.preventDefault(); return equals(); }
+      if (key === "Backspace") return deleteLast();
+      if (key.toLowerCase() === "c") return clearAll();
+    };
+
+    // Initialize
+    document.addEventListener("click", onButton);
+    document.addEventListener("keydown", onKey);
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'980133da167f7fa8',t:'MTc1ODAzNDUwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
